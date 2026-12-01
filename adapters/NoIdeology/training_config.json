@@ -1,0 +1,28 @@
+{
+  "script_version": "v3",
+  "pipeline_fix": "single shard in SFTTrainer/Accelerate only",
+  "condition": "no_ideology",
+  "model": "allenai/Olmo-3-1025-7B",
+  "dataset_rows": 2134313,
+  "world_size": 4,
+  "per_device_train_batch_size": 1,
+  "gradient_accumulation_steps": 16,
+  "global_effective_batch": 64,
+  "max_steps": 33346,
+  "rows_consumed": 2134144,
+  "rows_omitted_by_batch_divisibility": 169,
+  "learning_rate": 2e-05,
+  "max_seq_length": 2048,
+  "shuffle_buffer_size": 100000,
+  "seed": 42,
+  "optimizer": "adamw_8bit",
+  "manual_split_dataset_by_node": false,
+  "resume_checkpoint": null,
+  "resume_step": 0,
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05
+  },
+  "original_run_name": "olmo3_instruct_noideology_4gpu_v5"
+}

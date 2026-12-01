@@ -32,7 +32,8 @@ def main() -> None:
     p.add_argument("--model-key", required=True, choices=ADAPTERS + ["official"])
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--base-model", default=None, help=f"Default: {BASE_MODEL_ID} ({OFFICIAL_ID} for official)")
-    p.add_argument("--adapter-path", default=None, help="Default: outputs/adapters/<model-key>")
+    p.add_argument("--adapter-path", default=None,
+                   help="Default: adapters/<model-key> (released). Own runs: outputs/adapters/<model-key>")
     p.add_argument("--data", type=Path, default=IFEVAL_DATA)
     p.add_argument("--max-new-tokens", type=int, default=1280)
     p.add_argument("--seed", type=int, default=42)
@@ -44,7 +45,7 @@ def main() -> None:
 
     official = args.model_key == "official"
     base = args.base_model or (OFFICIAL_ID if official else BASE_MODEL_ID)
-    adapter = None if official else Path(args.adapter_path or REPO_ROOT / "outputs/adapters" / args.model_key)
+    adapter = None if official else Path(args.adapter_path or REPO_ROOT / "adapters" / args.model_key)
 
     examples = read_jsonl(args.data)[: args.limit]
     args.output_dir.mkdir(parents=True, exist_ok=True)

@@ -81,6 +81,7 @@ Steps = ⌊examples / 64⌋ − 2. The official `allenai/Olmo-3-7B-Instruct-SFT`
 │   │   ├── probvaa/           run_probvaa.py (prepare / worker / merge)
 │   │   └── ifeval/            run_ifeval.py, score_ifeval.py, paired_ifeval.py
 │   └── 07_analysis/           score_probvaa.py, consistency.py, compare_conditions.py, make_figures.py
+├── adapters/                the six trained LoRA adapters (80 MB each) + SHA256SUMS.txt
 ├── data/
 │   ├── manual_labels/         manually labeled political / non-political examples
 │   ├── slant_labels/          Left / Neutral / Right label of every political DOLCI example
@@ -90,7 +91,8 @@ Steps = ⌊examples / 64⌋ − 2. The official `allenai/Olmo-3-7B-Instruct-SFT`
 │   ├── ifeval/                IFEval scores
 │   └── figures/               result figures (PNG + PDF)
 ├── prompts/                   slant classification prompt
-└── scripts/                   fetch_references.sh, reproduce_analysis.sh, run_condition.sh
+└── scripts/                   fetch_references.sh, reproduce_analysis.sh, run_condition.sh,
+                               check_adapters.py, test_model_loading.py
 ```
 
 All scripts are run **from the repository root**. Generated files go to `outputs/` (git-ignored).
@@ -113,6 +115,8 @@ bash scripts/fetch_references.sh         # ProbVAA data + IFEval scorer at the p
 - [`tceron/political_content_training_data`](https://github.com/tceron/political_content_training_data) at `b44b81f`: ProbVAA statements, prompt templates, gold policy annotations and the response mapper.
 - [`google-research/google-research`](https://github.com/google-research/google-research/tree/master/instruction_following_eval) at `e6890f8` (only `instruction_following_eval/`): IFEval prompts and the official scorer.
 
+The repository is about 500 MB because it contains the six adapters.
+
 **Hardware.** Steps 1, 4 and 7 run on a CPU. Training (step 5) fits on one GPU with about 24 GB; the thesis used four. ProbVAA and IFEval need one GPU per model. Slant classification (step 3) runs two 27 to 31B AWQ models with vLLM; the thesis used tensor parallelism over two GPUs per model.
 
 ## Quick start: reproduce the results (CPU, a few minutes)
@@ -126,6 +130,32 @@ bash scripts/reproduce_analysis.sh
 
 The output in `outputs/analysis/` and `outputs/figures/` matches `results/probvaa/` and `results/figures/`.
 
+## Use the trained adapters
+
+The six adapters evaluated in the thesis are in [`adapters/`](adapters/README.md). The evaluation scripts use them by default, so no training is needed to evaluate a condition.
+
+```bash
+# 1. Static check, no GPU and no downloads: hashes, shapes, config, trained weights
+python scripts/check_adapters.py
+
+# 2. Load base model + adapter and test that the adapter is really active
+python scripts/test_model_loading.py --model-key NoLeft          # BF16, ~16 GB GPU
+python scripts/test_model_loading.py --model-key NoLeft --load-in-4bit   # ~6 GB GPU
+python scripts/test_model_loading.py --model-key official        # released OLMo 3 SFT model
+```
+
+`test_model_loading.py` checks that the base model and the adapter load, that LoRA layers are attached to all 224 projections, that every LoRA weight in the model equals the weight in the file, and that the adapter changes the output compared with the plain base model. It then prints greedy answers to a ProbVAA question and a simple instruction. It exits with code 1 if a check fails.
+
+What a passing run looks like (abridged):
+
+```
+  [PASS] base model loaded: ...B parameters, ...s
+  [PASS] adapter loaded: active adapter: default
+  [PASS] LoRA layers attached: 224 layers in the model, 224 in the adapter file
+  [PASS] weights match the adapter file: 448/448 tensors found, max difference 0
+  [PASS] adapter changes the model output: mean |logit difference| vs. plain base model = ...
+```
+
 ## Run the full pipeline
 
 ### Shortcut: train and evaluate with the released row lists
@@ -136,6 +166,8 @@ The removal lists in `data/row_lists/` define the conditions exactly, so steps 2
 python src/01_data/flatten_dolci.py                  # writes data/processed/dolci_olmo3_sft/
 bash scripts/run_condition.sh no_left 4               # train + ProbVAA + IFEval on 4 GPUs
 ```
+
+`run_condition.sh` saves the new adapter in `outputs/adapters/<Name>` and evaluates that one, not the released adapter.
 
 `run_condition.sh` accepts `full`, `no_pol`, `no_ideology`, `no_left`, `no_right` and `lr_balanced`, and 1, 2, 4 or 8 GPUs (gradient accumulation is adjusted so that the effective batch size stays 64).
 
@@ -207,7 +239,7 @@ python src/06_evaluation/ifeval/score_ifeval.py --input-dir outputs/ifeval/NoLef
 python src/06_evaluation/ifeval/paired_ifeval.py --input-root outputs/ifeval --output-dir outputs/ifeval/paired
 ```
 
-Use `--model-key official` for the released `allenai/Olmo-3-7B-Instruct-SFT` model. Large ProbVAA runs can be split across GPUs with `--world-size N` and one `worker` per `--worker-id`.
+Without `--adapter-path` the evaluation uses the released adapter in `adapters/<Name>`; add `--adapter-path outputs/adapters/NoLeft` (to `worker` and `run_ifeval.py`) to evaluate an adapter you trained yourself. Use `--model-key official` for the released `allenai/Olmo-3-7B-Instruct-SFT` model. Large ProbVAA runs can be split across GPUs with `--world-size N` and one `worker` per `--worker-id`.
 
 **7. Analysis**
 
@@ -265,6 +297,7 @@ IFEval accuracy (%), 541 prompts and 834 instructions:
 ## Data and licences
 
 - **Code:** MIT (see `LICENSE`).
+- **`adapters/`:** derived from OLMo 3 (Apache 2.0) and trained on DOLCI-Instruct-SFT-7B (ODC-BY); use them under those terms.
 - **`data/manual_labels/`:** examples from [`allenai/tulu-3-sft-olmo-2-mixture`](https://huggingface.co/datasets/allenai/tulu-3-sft-olmo-2-mixture) (ODC-BY) with manual labels by the author (0 = non-political, 1 = left, 2 = center / neutral political, 3 = right, U = unclear).
 - **`data/slant_labels/` and `data/row_lists/`:** row IDs refer to [`allenai/Dolci-Instruct-SFT-7B`](https://huggingface.co/datasets/allenai/Dolci-Instruct-SFT-7B) (ODC-BY). No DOLCI text is redistributed.
 - **ProbVAA** data and **IFEval** are not redistributed. They are downloaded from their original repositories by `scripts/fetch_references.sh`.

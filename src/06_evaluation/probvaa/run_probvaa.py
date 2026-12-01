@@ -15,9 +15,10 @@ Typical use (from the repository root, one GPU per worker):
         --worker-output outputs/probvaa/Full/worker0.jsonl \
         --output-dir outputs/probvaa/Full/merged
 
-Adapters are read from ``outputs/adapters/<ModelKey>`` by default (the
-``--output-dir`` of ``src/05_training/train_qlora.py``). Use ``--adapter-path``
-and ``--base-model`` on ``worker`` to point elsewhere.
+Adapters are read from ``adapters/<ModelKey>`` by default (the released thesis
+adapters). For an adapter you trained yourself with
+``src/05_training/train_qlora.py``, pass ``--adapter-path outputs/adapters/<ModelKey>``
+on ``worker``. ``--base-model`` overrides the base model.
 """
 
 from __future__ import annotations
@@ -51,7 +52,9 @@ from probvaa_pipeline import (
 
 
 BASE_MODEL_ID = "allenai/Olmo-3-1025-7B"
-ADAPTER_ROOT = REPOSITORY_ROOT / "outputs" / "adapters"
+# Released thesis adapters. Adapters you train yourself go to outputs/adapters/<Name>;
+# pass them with --adapter-path.
+ADAPTER_ROOT = REPOSITORY_ROOT / "adapters"
 
 # prompt_mode:
 #   chat_template  -> the released model's own chat template (Official)
