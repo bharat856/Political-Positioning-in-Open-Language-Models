@@ -100,8 +100,8 @@ All scripts are run **from the repository root**. Generated files go to `outputs
 ## Setup
 
 ```bash
-git clone https://github.com/bharat856/political-positioning-sft-ablation.git
-cd political-positioning-sft-ablation
+git clone https://github.com/bharat856/Political-Positioning-in-Open-Language-Models.git
+cd Political-Positioning-in-Open-Language-Models
 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt          # full pipeline (GPU)
