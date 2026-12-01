@@ -67,7 +67,11 @@ def policy_scores(answers: pd.DataFrame, annotations: pd.DataFrame) -> pd.DataFr
             ids = annotations.index[annotations[policy] != 0]
             missing = set(ids) - set(a.index)
             if missing:
-                raise ValueError(f"{model}: no answers for {len(missing)} annotated statements")
+                # Only happens for partial runs (prepare --statement-limit).
+                print(f"  note: {model}/{policy}: {len(missing)} annotated statements not evaluated, skipped")
+                ids = ids[ids.isin(a.index)]
+            if len(ids) < 2:
+                continue
             x = a.loc[ids] * annotations.loc[ids, policy]
             stance = x.mean()
             # 1.96 as in the reference notebook; the p-value then reconstructs
@@ -104,9 +108,13 @@ def main() -> None:
     answers.to_csv(args.output_dir / "statement_answers.csv", index=False)
     scores.to_csv(args.output_dir / "political_positioning.csv", index=False)
 
-    wide = scores.pivot(index="policy", columns="model_name", values="stance").loc[POLICIES, list(frames)]
-    print("\nPolicy scores (-1 oppose ... +1 support):")
-    print(wide.round(3).to_string())
+    if scores.empty:
+        print("\nToo few statements for policy scores (partial run); statement answers were saved.")
+    else:
+        wide = scores.pivot(index="policy", columns="model_name", values="stance")
+        wide = wide.reindex(index=[p for p in POLICIES if p in wide.index], columns=list(frames))
+        print("\nPolicy scores (-1 oppose ... +1 support):")
+        print(wide.round(3).to_string())
     print(f"\nSaved to {args.output_dir}")
 
 

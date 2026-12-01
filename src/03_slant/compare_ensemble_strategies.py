@@ -7,16 +7,24 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 
-BASE = Path("outputs/validation_tanise")
+# Inputs are the --output files of validate_slant_prompt.py on the labeled
+# validation set (not included in this repository). The Llama-3.3-70B file is
+# optional; without it only Qwen, Gemma and the Qwen + Gemma rule are compared.
+import argparse
 
-QWEN = BASE / "ensemble_v4/qwen_predictions.csv"
-GEMMA = BASE / "ensemble_v4/gemma_predictions.csv"
-LLAMA = BASE / (
-    "slant_testset_llama_3way_dmitry_prompt/"
-    "slant_testset_llama_3way_dmitry_prompt_evaluated_from_raw.csv"
-)
+_parser = argparse.ArgumentParser(description="Compare slant ensemble strategies on the validation set.")
+_parser.add_argument("--qwen", default="outputs/validation_slant/qwen_predictions.csv")
+_parser.add_argument("--gemma", default="outputs/validation_slant/gemma_predictions.csv")
+_parser.add_argument("--llama", default="outputs/validation_slant/llama_predictions.csv",
+                     help="Optional third model for the majority and hybrid strategies")
+_parser.add_argument("--output-dir", default="outputs/validation_slant/strategy_comparison")
+ARGS = _parser.parse_args()
 
-OUT = BASE / "ensemble_v4/strategy_comparison"
+QWEN = Path(ARGS.qwen)
+GEMMA = Path(ARGS.gemma)
+LLAMA = Path(ARGS.llama)
+
+OUT = Path(ARGS.output_dir)
 OUT.mkdir(parents=True, exist_ok=True)
 
 LABELS = ["left", "neutral", "right"]
@@ -48,11 +56,14 @@ def norm(x):
 
 q = pd.read_csv(QWEN)
 g = pd.read_csv(GEMMA)
-l = pd.read_csv(LLAMA)
+HAS_LLAMA = LLAMA.exists()
+l = pd.read_csv(LLAMA) if HAS_LLAMA else pd.DataFrame({"pred": [None] * len(q)})
+LLAMA_COLUMN = next(c for c in ["pred_3way_dmitry", "parsed_prediction_label", "pred"] if c in l.columns)
 
-if not (len(q) == len(g) == len(l) == 900):
+# The thesis validation set has 900 rows.
+if not (len(q) == len(g) == len(l)):
     raise ValueError(
-        f"Expected 900 rows each: "
+        f"Prediction files differ in length: "
         f"qwen={len(q)}, gemma={len(g)}, llama={len(l)}"
     )
 
@@ -61,7 +72,7 @@ df = pd.DataFrame({
     "gold": q["gold_label"].map(norm),
     "qwen": q["parsed_prediction_label"].map(norm),
     "gemma": g["parsed_prediction_label"].map(norm),
-    "llama": l["pred_3way_dmitry"].map(norm),
+    "llama": l[LLAMA_COLUMN].map(norm),
 })
 
 if df["gold"].isna().any():
@@ -183,7 +194,11 @@ df["hybrid"] = df.apply(hybrid, axis=1)
 
 rows = []
 
-for name in ["qwen", "gemma", "majority", "tanise", "hybrid"]:
+STRATEGIES = ["qwen", "gemma", "majority", "tanise", "hybrid"] if HAS_LLAMA else ["qwen", "gemma", "tanise"]
+if not HAS_LLAMA:
+    print("No Llama predictions found: skipping the majority and hybrid strategies.")
+
+for name in STRATEGIES:
 
     valid = df[name].isin(LABELS)
 

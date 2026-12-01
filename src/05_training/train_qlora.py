@@ -60,6 +60,10 @@ class LocalMetricsSFTTrainer(SFTTrainer):
 
     _dtype_checked = False
 
+    # Number of LoRA parameters for OLMo-3-1025-7B with r=16 on the seven
+    # projections. Set to None (in main) for other models or ranks.
+    expected_trainable_params = 39_976_960
+
     def compute_loss(
         self,
         model,
@@ -138,8 +142,6 @@ class LocalMetricsSFTTrainer(SFTTrainer):
                 flush=True,
             )
 
-            expected = 39_976_960
-
             actual_bf16 = trainable.get(
                 "torch.bfloat16",
                 0,
@@ -147,6 +149,12 @@ class LocalMetricsSFTTrainer(SFTTrainer):
 
             total_trainable = sum(
                 trainable.values()
+            )
+
+            expected = (
+                self.expected_trainable_params
+                if self.expected_trainable_params is not None
+                else total_trainable
             )
 
             if (
@@ -955,6 +963,13 @@ def main():
 
     # Back to standard SFTTrainer.
     # No LocalMetricsSFTTrainer monkeypatch.
+    # The exact parameter count check only applies to the thesis setup.
+    if not (
+        args.lora_r == 16
+        and "olmo-3-1025-7b" in str(args.model).lower()
+    ):
+        LocalMetricsSFTTrainer.expected_trainable_params = None
+
     trainer = LocalMetricsSFTTrainer(
         model=model,
         args=training_args,

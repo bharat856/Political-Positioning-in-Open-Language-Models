@@ -208,7 +208,13 @@ python src/03_slant/classify_slant.py cyankiwi/Qwen3.5-27B-AWQ-BF16-INT8 --outpu
 python src/03_slant/classify_slant.py cyankiwi/gemma-4-31B-it-AWQ-8bit  --output outputs/slant_predictions/gemma_predictions.jsonl
 ```
 
-`validate_slant_prompt.py` and `compare_ensemble_strategies.py` reproduce the prompt and ensemble selection on a 900-example labeled validation set. That set was provided by the supervisors and is not part of this repository.
+The prompt and the ensemble rule were chosen on a 900-example labeled validation set. That set was provided by the supervisors and is not part of this repository. With your own labeled CSV (columns `text` and `label` = left / neutral / right) in `data/validation_slant/slant_testset.csv`:
+
+```bash
+python src/03_slant/validate_slant_prompt.py cyankiwi/Qwen3.5-27B-AWQ-BF16-INT8 --output outputs/validation_slant/qwen_predictions.csv
+python src/03_slant/validate_slant_prompt.py cyankiwi/gemma-4-31B-it-AWQ-8bit  --output outputs/validation_slant/gemma_predictions.csv
+python src/03_slant/compare_ensemble_strategies.py    # optional third model: --llama <predictions.csv>
+```
 
 **4. Intervention row lists**
 

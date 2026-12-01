@@ -31,7 +31,7 @@ def parse_args():
     parser.add_argument("model_tag")
     parser.add_argument(
         "--data-path",
-        default="data/validation_tanise/slant_testset_for_4way.csv",
+        default="data/validation_slant/slant_testset.csv",
     )
     parser.add_argument(
         "--prompt-path",

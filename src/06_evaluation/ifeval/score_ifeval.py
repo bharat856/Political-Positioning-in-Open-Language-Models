@@ -42,6 +42,14 @@ def main() -> None:
     p.add_argument("--data", type=Path, default=IFEVAL_DATA)
     args = p.parse_args()
 
+    import nltk
+    try:
+        nltk.data.find("tokenizers/punkt_tab")
+    except LookupError:
+        if not (nltk.download("punkt", quiet=True) and nltk.download("punkt_tab", quiet=True)):
+            raise SystemExit("The IFEval scorer needs the NLTK 'punkt' data: "
+                             "python -c \"import nltk; nltk.download('punkt'); nltk.download('punkt_tab')\"")
+
     data = read_jsonl(args.data)
     responses = read_jsonl(args.input_dir / "responses.jsonl")
     if len(responses) != len(data):
