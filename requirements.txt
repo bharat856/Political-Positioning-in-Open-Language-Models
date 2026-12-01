@@ -1,0 +1,28 @@
+# Core stack used for training and evaluation in the thesis (Python >= 3.10).
+torch==2.11.0
+transformers==5.10.2
+trl==1.6.0
+peft==0.19.1
+datasets==5.0.0
+tokenizers==0.22.2
+accelerate
+bitsandbytes
+safetensors
+
+# Political-content classifiers (step 2)
+sentence-transformers
+scikit-learn
+
+# Analysis and figures (step 7)
+numpy
+pandas
+scipy
+matplotlib
+
+# IFEval scorer dependencies (step 6)
+absl-py
+langdetect==1.0.9
+nltk==3.10.3
+immutabledict
+
+tqdm

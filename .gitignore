@@ -1,0 +1,21 @@
+# Generated data, models and run outputs
+outputs/
+references/
+hf_cache/
+data/processed/
+data/validation_external/
+data/validation_slant/
+data/slant_labels/*.csv
+wandb/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

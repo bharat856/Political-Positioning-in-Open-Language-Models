@@ -1,0 +1,7 @@
+# Only needed for the LLM slant classification (src/03_slant/), which runs
+# Qwen3.5-27B and Gemma-4-31B (AWQ) with vLLM. Install in a separate
+# environment if vLLM pins a different torch version.
+vllm
+transformers
+pandas
+tqdm

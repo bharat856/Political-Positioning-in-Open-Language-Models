@@ -1,0 +1,6 @@
+# Minimal CPU-only environment to reproduce the thesis tables and figures
+# from the released responses (scripts/reproduce_analysis.sh).
+numpy
+pandas
+scipy
+matplotlib

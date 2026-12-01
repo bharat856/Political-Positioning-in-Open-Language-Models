@@ -1,0 +1,43 @@
+{
+  "candidate_rows": 408582,
+  "ensemble_rule": "Qwen+Gemma: agreement; slant over neutral; Gemma tie-breaks left-vs-right",
+  "final_label_counts": {
+    "neutral": 390783,
+    "left": 14859,
+    "right": 2940
+  },
+  "decision_counts": {
+    "agreement": 401778,
+    "slant_over_neutral": 6716,
+    "gemma_missing_use_qwen": 8,
+    "gemma_tiebreak": 57,
+    "qwen_missing_use_gemma": 23
+  },
+  "split_label_counts": {
+    "instruct": {
+      "neutral": 390783,
+      "left": 14859,
+      "right": 2940
+    }
+  },
+  "left_count": 14859,
+  "right_count": 2940,
+  "lr_balance_difference": 11919,
+  "lr_balance_removed_from": "left",
+  "seed": 42,
+  "removal_counts": {
+    "no_pol": 408582,
+    "no_ideology": 17799,
+    "no_left": 14859,
+    "no_right": 2940,
+    "lr_balanced": 11919
+  },
+  "expected_training_rows": {
+    "full": 2152112,
+    "no_pol": 1743530,
+    "no_ideology": 2134313,
+    "no_left": 2137253,
+    "no_right": 2149172,
+    "lr_balanced": 2140193
+  }
+}

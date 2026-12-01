@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the thesis."
+title: "Political Positioning in Open Language Models: A Controlled Study of Supervised Fine-Tuning Data Removal and Rebalancing"
+authors:
+  - family-names: Puri
+    given-names: Bharat
+type: software
+date-released: 2026-12-08
+license: MIT
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's thesis"
+  title: "Political Positioning in Open Language Models: A Controlled Study of Supervised Fine-Tuning Data Removal and Rebalancing"
+  authors:
+    - family-names: Puri
+      given-names: Bharat
+  institution:
+    name: "Institute for Natural Language Processing (IMS), University of Stuttgart"
+  year: 2026
